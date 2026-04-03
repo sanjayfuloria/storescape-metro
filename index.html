@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StoreScape Metro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Retail Strategy Simulation</p>
+        <h1>StoreScape Metro</h1>
+        <p class="hero-copy">
+          Simulate store placement, pricing, and staffing decisions across a synthetic metro city.
+          Faculty can manage cohorts, assign teams, and publish rankings.
+        </p>
+      </div>
+      <div class="hero-card">
+        <p><strong>Demo faculty login</strong></p>
+        <p>`faculty` / `faculty123`</p>
+        <p class="muted">Student accounts are created from the roster upload or seeded demo data.</p>
+      </div>
+    </header>
+
+    <main id="app"></main>
+  </div>
+
+  <template id="login-template">
+    <section class="panel login-panel">
+      <div class="panel-header">
+        <h2>Sign in</h2>
+        <p>Choose your role and continue into the simulation.</p>
+      </div>
+      <form id="login-form" class="form-grid">
+        <label>
+          Role
+          <select name="role">
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+          </select>
+        </label>
+        <label>
+          Username
+          <input type="text" name="username" placeholder="Enter username" required>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" placeholder="Enter password" required>
+        </label>
+        <button type="submit" class="primary">Login</button>
+      </form>
+      <div id="login-message" class="notice"></div>
+    </section>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
