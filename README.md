@@ -39,6 +39,8 @@ Paste the deployed Apps Script Web App URL into the faculty configuration screen
 - append student submissions to Sheets
 - refresh rankings in Sheets
 
+To make the sheet URL shared across browsers, set it once in [config.js](/Users/sanjayfuloria/Documents/Playground/config.js) and redeploy. The app also supports a bootstrap URL parameter: `?sheetUrl=YOUR_APPS_SCRIPT_URL`.
+
 ## Deployment
 
 GitHub and Vercel handoff steps are in [deployment.md](/Users/sanjayfuloria/Documents/Playground/docs/deployment.md).

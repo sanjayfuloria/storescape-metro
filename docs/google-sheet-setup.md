@@ -14,7 +14,15 @@ Recommended deployment settings:
 - Execute as: `Me`
 - Who has access: `Anyone`
 
-After deployment, copy the Web App URL and paste it into the faculty configuration field inside StoreScape Metro.
+After deployment, copy the Web App URL and either paste it into the faculty configuration field inside StoreScape Metro or save it centrally in [config.js](/Users/sanjayfuloria/Documents/Playground/config.js).
+
+Example shared config:
+
+```js
+window.STORESCAPE_CONFIG = {
+  googleAppsScriptUrl: "https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec"
+};
+```
 
 ## Sheets used
 

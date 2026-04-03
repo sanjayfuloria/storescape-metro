@@ -1,4 +1,5 @@
 const STORAGE_KEY = "metro-retail-sim-v1";
+const URL_PARAM_SHEET = "sheetUrl";
 
 const metroLocations = [
   { id: "cbd", name: "Central Business District", premium: true, anticipatedTraffic: 960, rentIndex: 1.45, competition: 0.88, conversionBase: 0.34, avgBasket: 92, manpowerCap: 22, capitalCap: 320000 },
@@ -73,6 +74,8 @@ if (!state.integrations) {
   saveState(state);
 }
 
+ensureIntegrationDefaults();
+
 function currency(value) {
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -112,6 +115,32 @@ function normalizeAppScriptUrl(url) {
   return (url || "").trim().replace(/\/$/, "");
 }
 
+function getConfigSheetUrl() {
+  const fromWindow = window.STORESCAPE_CONFIG && window.STORESCAPE_CONFIG.googleAppsScriptUrl;
+  return normalizeAppScriptUrl(fromWindow);
+}
+
+function getQueryParamSheetUrl() {
+  const value = new URLSearchParams(window.location.search).get(URL_PARAM_SHEET);
+  return normalizeAppScriptUrl(value);
+}
+
+function getEffectiveSheetUrl() {
+  return normalizeAppScriptUrl(
+    state.integrations.googleAppsScriptUrl ||
+    getQueryParamSheetUrl() ||
+    getConfigSheetUrl()
+  );
+}
+
+function ensureIntegrationDefaults() {
+  const effectiveUrl = getEffectiveSheetUrl();
+  if (effectiveUrl && state.integrations.googleAppsScriptUrl !== effectiveUrl) {
+    state.integrations.googleAppsScriptUrl = effectiveUrl;
+    saveState(state);
+  }
+}
+
 function toSheetSubmission(submission) {
   return {
     submittedAt: submission.submittedAt,
@@ -139,7 +168,7 @@ function toSheetSubmission(submission) {
 }
 
 async function callSheet(action, payload = {}, method = "POST") {
-  const baseUrl = normalizeAppScriptUrl(state.integrations.googleAppsScriptUrl);
+  const baseUrl = getEffectiveSheetUrl();
   if (!baseUrl) {
     throw new Error("Set the Google Apps Script Web App URL first.");
   }
@@ -433,6 +462,7 @@ function renderFaculty() {
             Google Apps Script URL
             <input type="url" name="googleAppsScriptUrl" value="${state.integrations.googleAppsScriptUrl || ""}" placeholder="https://script.google.com/macros/s/.../exec">
           </label>
+          <p class="subtle">Shared defaults can also come from <code>config.js</code> or a <code>?sheetUrl=...</code> URL parameter.</p>
           <label>
             Game mode
             <select name="gameMode">
