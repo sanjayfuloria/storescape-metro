@@ -90,6 +90,11 @@ th,
   padding: 20px;
 }
 
+.format-card {
+  margin-top: 8px;
+  background: var(--panel-strong);
+}
+
 .panel {
   margin-bottom: 20px;
 }

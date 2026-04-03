@@ -6,6 +6,7 @@ A self-contained browser prototype for a retail store location simulation game. 
 - team mode and individual mode
 - faculty-controlled leaderboard visibility
 - faculty roster upload with automatic team assignment
+- faculty upload of Excel, CSV, or Google Sheet roster data
 - Google Sheet sync through Apps Script
 - a scoring system based on revenue, efficiency, and constraint compliance
 - a faculty-facing optimizer that shows the best revenue-maximizing combination
@@ -54,6 +55,13 @@ name,username,password,teamname
 Anaya Mehta,anaya,student123,Blue Orbit
 Rahul Sen,rahul,student123,Blue Orbit
 ```
+
+Excel files should use the same columns in the first worksheet:
+
+- `name`
+- `username`
+- `password`
+- `teamname`
 
 ## Simulation Logic
 

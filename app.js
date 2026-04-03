@@ -111,6 +111,55 @@ function parseCsv(text) {
   });
 }
 
+function parseWorksheetRows(rows) {
+  if (!rows.length) return [];
+  const headers = rows[0].map(cell => String(cell || "").trim().toLowerCase());
+  return rows.slice(1)
+    .filter(row => row.some(cell => String(cell || "").trim() !== ""))
+    .map(row => {
+      const entry = {};
+      headers.forEach((key, index) => {
+        entry[key] = String(row[index] || "").trim();
+      });
+      return entry;
+    });
+}
+
+async function parseRosterFile(file) {
+  const fileName = file.name.toLowerCase();
+
+  if (fileName.endsWith(".csv")) {
+    const text = await file.text();
+    return parseCsv(text);
+  }
+
+  if ((fileName.endsWith(".xlsx") || fileName.endsWith(".xls")) && window.XLSX) {
+    const buffer = await file.arrayBuffer();
+    const workbook = window.XLSX.read(buffer, { type: "array" });
+    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    const rows = window.XLSX.utils.sheet_to_json(firstSheet, { header: 1, blankrows: false });
+    return parseWorksheetRows(rows);
+  }
+
+  throw new Error("Unsupported file format. Upload a .xlsx, .xls, or .csv file.");
+}
+
+function buildStudentsFromRecords(records) {
+  return records.map(record => ({
+    name: record.name || record.studentname || record.student || "Unnamed Student",
+    username: (record.username || record.email || `student${Math.floor(Math.random() * 9999)}`).toLowerCase(),
+    password: record.password || "student123",
+    teamName: record.teamname || record.team || ""
+  }));
+}
+
+function applyRosterStudents(students) {
+  const index = new Map(state.students.map(student => [student.username, student]));
+  students.forEach(student => index.set(student.username, student));
+  state.students = Array.from(index.values());
+  saveState(state);
+}
+
 function normalizeAppScriptUrl(url) {
   return (url || "").trim().replace(/\/$/, "");
 }
@@ -501,11 +550,18 @@ function renderFaculty() {
       </div>
 
       <div class="panel">
-      <div class="panel-header">
+        <div class="panel-header">
           <h2>Roster Upload</h2>
-          <p>Paste CSV with headers: <code>name,username,password,teamname</code>.</p>
+          <p>Upload Excel or CSV, or paste CSV directly. Students are auto-mapped to teams.</p>
         </div>
         <form id="roster-form" class="form-grid">
+          <label>
+            Excel or CSV file
+            <input type="file" id="roster-file" accept=".xlsx,.xls,.csv">
+          </label>
+          <div class="button-row">
+            <button type="button" id="upload-roster-file" class="primary">Upload file</button>
+          </div>
           <label>
             Team list CSV
             <textarea name="csv" placeholder="name,username,password,teamname&#10;Anaya Mehta,anaya,student123,Blue Orbit"></textarea>
@@ -516,6 +572,37 @@ function renderFaculty() {
             <button type="button" id="export-sheet-submissions" class="ghost">Export submissions to Google Sheet</button>
           </div>
         </form>
+        <div class="card format-card">
+          <h3>Excel Format</h3>
+          <p class="subtle">Use the first worksheet and keep the header row exactly like this.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Password</th>
+                  <th>TeamName</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Riya Sharma</td>
+                  <td>riya</td>
+                  <td>student123</td>
+                  <td>North Star</td>
+                </tr>
+                <tr>
+                  <td>Arjun Patel</td>
+                  <td>arjun</td>
+                  <td>student123</td>
+                  <td>North Star</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="subtle">Supported columns: <code>name</code>, <code>username</code>, <code>password</code>, <code>teamname</code>. If password is blank, the app uses <code>student123</code>.</p>
+        </div>
         <div id="roster-message" class="notice">Uploaded students are automatically assigned to their listed team.</div>
       </div>
     </section>
@@ -648,30 +735,9 @@ function renderFaculty() {
     renderFaculty();
   });
 
-  document.getElementById("roster-form").addEventListener("submit", async event => {
-    event.preventDefault();
-    const data = new FormData(event.target);
-    const csv = data.get("csv").trim();
-    const records = parseCsv(csv);
+  async function syncRosterMessage(students) {
     const message = document.getElementById("roster-message");
-
-    if (!records.length) {
-      message.className = "notice bad";
-      message.textContent = "Add at least one valid CSV row after the header.";
-      return;
-    }
-
-    const students = records.map(record => ({
-      name: record.name || record.studentname || record.student || "Unnamed Student",
-      username: (record.username || record.email || `student${Math.floor(Math.random() * 9999)}`).toLowerCase(),
-      password: record.password || "student123",
-      teamName: record.teamname || record.team || ""
-    }));
-
-    const index = new Map(state.students.map(student => [student.username, student]));
-    students.forEach(student => index.set(student.username, student));
-    state.students = Array.from(index.values());
-    saveState(state);
+    applyRosterStudents(students);
 
     message.className = "notice good";
     message.textContent = `Roster updated. ${students.length} student accounts processed and team assignments applied.`;
@@ -685,6 +751,48 @@ function renderFaculty() {
       }
     }
     renderFaculty();
+  }
+
+  document.getElementById("roster-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    const csv = data.get("csv").trim();
+    const records = parseCsv(csv);
+    const message = document.getElementById("roster-message");
+
+    if (!records.length) {
+      message.className = "notice bad";
+      message.textContent = "Add at least one valid CSV row after the header.";
+      return;
+    }
+
+    await syncRosterMessage(buildStudentsFromRecords(records));
+  });
+
+  document.getElementById("upload-roster-file").addEventListener("click", async () => {
+    const input = document.getElementById("roster-file");
+    const message = document.getElementById("roster-message");
+    const file = input.files && input.files[0];
+
+    if (!file) {
+      message.className = "notice bad";
+      message.textContent = "Choose an Excel or CSV file first.";
+      return;
+    }
+
+    message.className = "notice";
+    message.textContent = `Reading ${file.name}...`;
+
+    try {
+      const records = await parseRosterFile(file);
+      if (!records.length) {
+        throw new Error("No student rows were found in the uploaded file.");
+      }
+      await syncRosterMessage(buildStudentsFromRecords(records));
+    } catch (error) {
+      message.className = "notice bad";
+      message.textContent = error.message;
+    }
   });
 
   document.getElementById("import-sheet-roster").addEventListener("click", async () => {
