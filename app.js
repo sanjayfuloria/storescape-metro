@@ -419,6 +419,11 @@ function login(role, username, password) {
   return { role, ...user };
 }
 
+function goHome() {
+  session = null;
+  render();
+}
+
 function resetDemo() {
   state = buildDefaultState();
   saveState(state);
@@ -542,6 +547,7 @@ function renderFaculty() {
           </label>
           <div class="button-row">
             <button type="submit" class="primary">Save settings</button>
+            <button type="button" id="faculty-home-button" class="secondary">Home</button>
             <button type="button" id="logout-button" class="ghost">Logout</button>
             <button type="button" id="reset-button" class="secondary">Reset demo data</button>
           </div>
@@ -697,6 +703,7 @@ function renderFaculty() {
     </section>
   `;
 
+  document.getElementById("faculty-home-button").addEventListener("click", goHome);
   document.getElementById("logout-button").addEventListener("click", () => {
     session = null;
     render();
@@ -912,6 +919,7 @@ function studentPanel() {
           </div>
           <div class="button-row">
             <button type="submit" class="primary">Run simulation</button>
+            <button type="button" id="student-home-button" class="secondary">Home</button>
             <button type="button" id="student-logout" class="ghost">Logout</button>
           </div>
         </form>
@@ -1018,6 +1026,7 @@ function renderStudent() {
   const app = document.getElementById("app");
   app.innerHTML = studentPanel();
 
+  document.getElementById("student-home-button").addEventListener("click", goHome);
   document.getElementById("student-logout").addEventListener("click", () => {
     session = null;
     render();
