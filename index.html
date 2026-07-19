@@ -3,60 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StoreScape Metro</title>
+  <title>Great Pyramid of Giza Cross-Section Simulator</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="shell">
+  <div class="page-shell">
     <header class="hero">
-      <div>
-        <p class="eyebrow">Retail Strategy Simulation</p>
-        <h1>StoreScape Metro</h1>
-        <p class="hero-copy">
-          Simulate store placement, pricing, and staffing decisions across a synthetic metro city.
-          Faculty can manage cohorts, assign teams, and publish rankings.
+      <div class="hero-copy">
+        <p class="eyebrow">Architectural Cutaway Explorer</p>
+        <h1>Great Pyramid of Giza Cross-Section Simulator</h1>
+        <p>
+          Explore a detailed cutaway of Khufu's pyramid with switchable profiles, internal chambers,
+          passage geometry, section-plane offset, and historical context. Measurements are approximate
+          and tuned for a readable teaching model rather than a survey-grade reconstruction.
         </p>
       </div>
-      <div class="hero-card">
-        <p><strong>Demo faculty login</strong></p>
-        <p>`faculty` / `faculty123`</p>
-        <p class="muted">Student accounts are created from the roster upload or seeded demo data.</p>
+      <div class="hero-metrics">
+        <div class="metric">
+          <span class="metric-label">Original height</span>
+          <strong>146.6 m</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Base length</span>
+          <strong>230.34 m</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Face angle</span>
+          <strong>51.84°</strong>
+        </div>
       </div>
     </header>
 
-    <main id="app"></main>
+    <main class="layout">
+      <aside class="panel controls-panel">
+        <div class="panel-header">
+          <h2>Simulation Controls</h2>
+          <p>Adjust the cut, visual layers, and profile comparison.</p>
+        </div>
+
+        <div class="control-group">
+          <label for="plane-offset">Section plane offset</label>
+          <input id="plane-offset" type="range" min="-20" max="20" step="0.5" value="0">
+          <div class="range-readout"><span id="plane-offset-value">0.0 m</span><span>from centerline</span></div>
+        </div>
+
+        <div class="control-group">
+          <label for="casing-opacity">Outer casing visibility</label>
+          <input id="casing-opacity" type="range" min="0" max="100" step="1" value="68">
+          <div class="range-readout"><span id="casing-opacity-value">68%</span><span>Tura limestone skin</span></div>
+        </div>
+
+        <div class="control-group grid-toggles">
+          <label class="toggle"><input id="show-original" type="checkbox" checked> Show original silhouette</label>
+          <label class="toggle"><input id="show-current" type="checkbox" checked> Show present-day profile</label>
+          <label class="toggle"><input id="show-labels" type="checkbox" checked> Show labels and pointers</label>
+          <label class="toggle"><input id="show-courses" type="checkbox" checked> Show masonry courses</label>
+          <label class="toggle"><input id="show-stress" type="checkbox" checked> Show structural stress bands</label>
+          <label class="toggle"><input id="show-grid" type="checkbox"> Show measurement grid</label>
+        </div>
+
+        <div class="button-row">
+          <button id="animate-cut" class="primary" type="button">Animate Cut Sweep</button>
+          <button id="reset-view" class="ghost" type="button">Reset View</button>
+        </div>
+
+        <div class="panel-note">
+          The offset slider simulates moving the section plane sideways through the pyramid. Features fade
+          when the cut no longer intersects their approximate width.
+        </div>
+      </aside>
+
+      <section class="panel visualization-panel">
+        <div class="panel-header">
+          <h2>Cross-Section</h2>
+          <p>North face on the left, south face on the right.</p>
+        </div>
+        <div id="visualization" class="visualization" aria-live="polite"></div>
+        <div class="legend">
+          <span><i class="swatch casing"></i> Fine casing / original face</span>
+          <span><i class="swatch core"></i> Core masonry</span>
+          <span><i class="swatch void"></i> Chambers and passages</span>
+          <span><i class="swatch stress"></i> Compression emphasis</span>
+        </div>
+      </section>
+
+      <aside class="panel details-panel">
+        <div class="panel-header">
+          <h2>Feature Inspector</h2>
+          <p>Hover or click a feature inside the section to lock its details.</p>
+        </div>
+        <div id="feature-card" class="feature-card"></div>
+        <div class="facts">
+          <h3>Reference Notes</h3>
+          <ul>
+            <li>Model target: the Great Pyramid of Khufu at Giza, built circa 26th century BCE.</li>
+            <li>Interior geometry mixes measured features with visually simplified inferred volumes.</li>
+            <li>The subterranean system is shown below grade to make the vertical organization legible.</li>
+            <li>The current profile is an interpretive comparison, not a laser scan of today's outer surface.</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
   </div>
 
-  <template id="login-template">
-    <section class="panel login-panel">
-      <div class="panel-header">
-        <h2>Sign in</h2>
-        <p>Choose your role and continue into the simulation.</p>
-      </div>
-      <form id="login-form" class="form-grid">
-        <label>
-          Role
-          <select name="role">
-            <option value="student">Student</option>
-            <option value="faculty">Faculty</option>
-          </select>
-        </label>
-        <label>
-          Username
-          <input type="text" name="username" placeholder="Enter username" required>
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" placeholder="Enter password" required>
-        </label>
-        <button type="submit" class="primary">Login</button>
-      </form>
-      <div id="login-message" class="notice"></div>
-    </section>
-  </template>
-
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
